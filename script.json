@@ -1,0 +1,20 @@
+{
+  "name": "CAIO",
+  "localizedNames": { "en": "CAIO", "zh": "CAIO 剪贴板" },
+  "description": "Clipboard and text actions for Scripting.",
+  "localizedDescriptions": {
+    "en": "Clipboard history, favorites, actions, keyboard and widgets.",
+    "zh": "剪贴板历史、收藏、动作、自定义键盘和小组件。"
+  },
+  "entry": "index.tsx",
+  "icon": "doc.on.clipboard.fill",
+  "iconImage": null,
+  "color": "#7C4CB3",
+  "version": "0.0.1",
+  "runInApp": false,
+  "intentInputTypes": ["Text", "URLs", "Images", "FileURLs"],
+  "permissions": null,
+  "author": { "name": "ipuppet", "email": null, "homepage": "https://github.com/ipuppet" },
+  "contributors": [],
+  "remoteResource": null
+}
