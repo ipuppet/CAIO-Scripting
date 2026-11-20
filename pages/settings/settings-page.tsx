@@ -60,6 +60,18 @@ export function SettingsRoot(props: { split: boolean; selection?: Observable<str
         {link("diagnostics", t("diagnostics"), "wrench.and.screwdriver", "#8E8E93", <DiagnosticsSettings />)}
       </Section>
 
+      {Script.supportsMinimization() ? (
+        <Section footer={<Text>{t("minimizeScriptHint")}</Text>}>
+          <Button
+            action={() => {
+              void Script.minimize()
+            }}
+          >
+            <SettingRow title={t("minimizeScript")} systemName="arrow.down.right.and.arrow.up.left" color="#FF9500" />
+          </Button>
+        </Section>
+      ) : null}
+
       <Section>
         <Button
           role="destructive"

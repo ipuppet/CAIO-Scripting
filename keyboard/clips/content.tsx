@@ -29,10 +29,23 @@ export function KeyboardClipContent(props: {
   if (clips.length === 0) {
     return (
       <VStack alignment="leading" spacing={10} frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
-        <Text font={fontSize} foregroundStyle="secondaryLabel" lineLimit={1}>
+        <Text
+          font={fontSize}
+          foregroundStyle="secondaryLabel"
+          lineLimit={1}
+          multilineTextAlignment="leading"
+          frame={{ maxWidth: "infinity", alignment: "leading" }}
+        >
           {t(collection === "favorite" ? "emptyFavorites" : "emptyClips")}
         </Text>
-        <Text font="footnote" foregroundStyle="secondaryLabel" lineLimit={2}>
+        {/* Both hints stay one line: the empty state must keep the same shape in Clips and Favorites. */}
+        <Text
+          font="footnote"
+          foregroundStyle="secondaryLabel"
+          lineLimit={2}
+          multilineTextAlignment="leading"
+          frame={{ maxWidth: "infinity", alignment: "leading" }}
+        >
           {t(collection === "favorite" ? "emptyFavoritesHint" : "emptyClipsHint")}
         </Text>
         <Spacer minLength={0} />
