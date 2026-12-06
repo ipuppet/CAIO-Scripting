@@ -15,7 +15,7 @@ function toMenuHandlers(props: ActionCardProps): ActionMenuHandlers {
 }
 
 /**
- * Shortcuts-style card: tap → edit source; long-press drag → reorder (owned by
+ * Action card: tap → edit source; long-press drag → reorder (owned by
  * the parent's reorder container); context/ellipsis menus.
  *
  * The clip picker embeds this very card, where Edit has no place: a tap on a

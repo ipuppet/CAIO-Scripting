@@ -16,11 +16,10 @@ import { actionStore } from "./domain/actions"
 import { CopyClipIntent, RunActionIntent } from "./app_intents"
 import { t } from "./lib/i18n"
 import { logger } from "./lib/logger"
-import { getSettings } from "./domain/settings"
 
 async function main() {
-  // Same warm-up as the app main and the clipboard intent, even on a clips
-  // widget: a tap on "actions" must not be the first thing that builds the store.
+  // A widget can render clips or actions, so both stores must be warm before
+  // either list is read.
   await Promise.all([clipStore.initialize(), actionStore.initialize()])
   const parameter = (Widget.parameter || "clips").toLowerCase()
   const isActions = parameter === "actions"
@@ -37,18 +36,13 @@ async function main() {
   const actions = isActions ? (await actionStore.list()).slice(0, capacity) : []
   const title = isActions ? t("actions") : collection === "favorite" ? t("favorite") : t("recent")
   const icon = isActions ? "bolt.fill" : collection === "favorite" ? "star.fill" : "doc.on.clipboard.fill"
-  const tap = getSettings().widgetSmallTap
-  const openURL = Script.createRunSingleURLScheme(
-    "CAIO",
-    tap === "add" ? { add: "1", tab: "clips" } : { tab: tap === "actions" ? "actions" : "clips" }
-  )
   const firstText = isActions ? actions[0]?.name : clips[0]?.kind === "image" ? t("image") : clips[0]?.text
   const count = isActions ? actions.length : clips.length
   const reloadPolicy = { policy: "after" as const, date: new Date(Date.now() + 10 * 60 * 1000) }
 
   if (Widget.family === "accessoryInline") {
     Widget.present(
-      <HStack widgetURL={openURL}>
+      <HStack>
         <Image systemName={icon} />
         <Text lineLimit={1}>{firstText || title}</Text>
       </HStack>,
@@ -59,7 +53,7 @@ async function main() {
 
   if (Widget.family === "accessoryCircular") {
     Widget.present(
-      <ZStack widgetURL={openURL}>
+      <ZStack>
         <AccessoryWidgetBackground />
         <VStack spacing={1}>
           <Image systemName={icon} />
@@ -94,7 +88,7 @@ async function main() {
           </VStack>
         </Button>
       ) : (
-        <VStack alignment="leading" widgetURL={openURL}>
+        <VStack alignment="leading">
           <HStack>
             <Image systemName={icon} />
             <Text font="headline">{title}</Text>
@@ -119,7 +113,7 @@ async function main() {
   }
 
   Widget.present(
-    <VStack alignment="leading" spacing={8} padding widgetBackground="systemBackground" widgetURL={openURL}>
+    <VStack alignment="leading" spacing={8} padding widgetBackground="systemBackground">
       <HStack>
         <Image systemName={icon} foregroundStyle="tintColor" />
         <Text font="headline">{title}</Text>

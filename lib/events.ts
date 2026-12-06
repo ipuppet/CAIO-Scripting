@@ -3,9 +3,6 @@ type Listener = () => void
 const clipListeners = new Set<Listener>()
 const actionListeners = new Set<Listener>()
 const categoryOrderListeners = new Set<Listener>()
-type AppRoute = "clips" | "actions" | "settings" | "search"
-const routeListeners = new Set<(route: AppRoute) => void>()
-let currentRoute: AppRoute = "clips"
 
 /** Fired when clip rows are created, edited, moved or deleted. */
 export function emitClipsChanged(): void {
@@ -34,15 +31,4 @@ export function emitCategoryOrderChanged(): void {
 export function onCategoryOrderChanged(listener: Listener): () => void {
   categoryOrderListeners.add(listener)
   return () => categoryOrderListeners.delete(listener)
-}
-
-export function emitRoute(route: AppRoute): void {
-  currentRoute = route
-  for (const listener of routeListeners) listener(route)
-}
-
-export function onRoute(listener: (route: AppRoute) => void): () => void {
-  routeListeners.add(listener)
-  listener(currentRoute)
-  return () => routeListeners.delete(listener)
 }

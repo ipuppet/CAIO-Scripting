@@ -1,6 +1,6 @@
 import { AppIntentManager, AppIntentProtocol, Widget } from "scripting"
 import { clipStore, copyClip } from "./domain/clips"
-import { runActionFromHost } from "./domain/actions"
+import { runActionById } from "./domain/actions"
 import { logger } from "./lib/logger"
 
 export const CopyClipIntent = AppIntentManager.register({
@@ -26,8 +26,8 @@ export const RunActionIntent = AppIntentManager.register({
   protocol: AppIntentProtocol.AppIntent,
   perform: async ({ id }: { id: string }) => {
     try {
-      const outcome = await runActionFromHost(id, { env: "widget", text: await Pasteboard.getString() })
-      if (!outcome.openedApp) Widget.reloadAll()
+      await runActionById(id, { env: "widget", text: await Pasteboard.getString() })
+      Widget.reloadAll()
     } catch (error) {
       await logger.error(`RunActionIntent failed: ${id}`, error)
     }

@@ -1,9 +1,7 @@
 import { Path } from "scripting"
 import { ClipStore } from "../../domain/clips"
-import { emitRoute, onRoute } from "../events"
 import { removeIfExists } from "../files"
 import { runActionSelfTests } from "./actions.test"
-import { assert } from "./assert"
 import { runClipSelfTests } from "./clips.test"
 import { runVersionSelfTests } from "./version.test"
 
@@ -16,20 +14,10 @@ export async function runSelfTests(): Promise<string[]> {
   const store = new ClipStore(root, false)
   const temporaryArtifacts: string[] = []
   try {
-    let routed = ""
-    const stopRoute = onRoute(value => {
-      routed = value
-    })
-    emitRoute("actions")
-    assert(routed === "actions", "resume route notification failed")
-    stopRoute()
-    emitRoute("clips")
-
     const passed = [
       ...(await runClipSelfTests(store, temporaryArtifacts)),
       ...(await runActionSelfTests(root, store)),
-      ...(await runVersionSelfTests()),
-      "lifecycle route dispatch"
+      ...(await runVersionSelfTests())
     ]
     return passed
   } finally {

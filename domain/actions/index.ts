@@ -1,4 +1,3 @@
-import { Script } from "scripting"
 import { compileActionSource } from "./compile"
 import type { ActionRun } from "./context"
 import {
@@ -44,23 +43,4 @@ export function getActionRuntime(): ActionRuntime {
 
 export function runActionById(id: string, run: ActionRun): Promise<unknown> {
   return getActionRuntime().run(id, run)
-}
-
-type HostEnv = Extract<ActionRun["env"], "keyboard" | "widget" | "intent">
-
-/** Host extensions: open the main app for Actions that need UI, else run locally. */
-export async function runActionFromHost(
-  id: string,
-  run: Omit<ActionRun, "env"> & { env: HostEnv; text?: string | null }
-): Promise<{ openedApp: true } | { openedApp: false; result: unknown }> {
-  const action = await actionStore.load(id)
-  if (action?.needsApp) {
-    const query: Record<string, string> = { runAction: id }
-    // An absent text leaves the pasteboard alone, so the Action can still read it.
-    if (run.text) query.text = run.text
-    await Safari.openURL(Script.createRunSingleURLScheme("CAIO", query))
-    return { openedApp: true }
-  }
-  const result = await getActionRuntime().run(id, run)
-  return { openedApp: false, result }
 }

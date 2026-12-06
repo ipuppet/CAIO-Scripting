@@ -34,7 +34,7 @@ the name). Metadata values are single-line.
 | `@category`    | Folder name; defaults to `General`.                                |
 | `@icon`        | SF Symbol name; defaults to `bolt`.                                |
 | `@color`       | Icon background color; defaults to `systemBlue`.                   |
-| `@needs-app`   | `true` when the Action needs CAIO's main app (UI/prompts/share).   |
+| `@needs-app`   | `true` when the Action needs CAIO's main app; other hosts reject.  |
 | `@version`     | Integer; used to refresh built-ins, defaults to `1`.               |
 
 ## Context
@@ -46,10 +46,10 @@ storage, the network — is Scripting's own API.
 
 | Member                   | Description                                                                        |
 | ------------------------ | ---------------------------------------------------------------------------------- |
-| `ctx.env`                | `app`, `clipboard`, `editor`, `keyboard`, `widget` or `intent`.                    |
+| `ctx.env`                | `app`, `clipboard`, `editor`, `keyboard` or `widget`.                              |
 | `ctx.clip`               | The clip the Action was triggered from, or `null`.                                 |
 | `ctx.text`               | The text to start from; `""` when there is none.                                   |
-| `ctx.update(value)`      | Updates the current clip, inserts into the keyboard/editor, or sets the clipboard. |
+| `ctx.update(value)`      | Updates the current clip, inserts into the keyboard, or sets the clipboard.        |
 | `ctx.clips(collection?)` | Up to 200 clips from `clips`, `favorite` or `trash`.                               |
 
 ### The trigger
@@ -70,8 +70,9 @@ module.exports = async function (ctx) {
 }
 ```
 
-Both are `null` / `""` where there is no trigger: the Actions tab, the keyboard,
-a widget or a Shortcut. Write Actions so they fall back to
+`ctx.clip` is `null` where there is no trigger: the Actions tab, the keyboard or
+a widget. `ctx.text` is whatever the host supplied — the clip text, the editor
+buffer, the clipboard, or `""` — so write Actions to fall back to
 `Pasteboard.getString()` rather than assuming a clip exists.
 
 Inside the same source, use the native APIs directly instead of a wrapper:
@@ -85,20 +86,19 @@ Inside the same source, use the native APIs directly instead of a wrapper:
 | Remember something | `Storage.get`, `Storage.set`, `Storage.remove`                          |
 
 `ctx.update(value)` is the one writer that routes by host: it replaces the clip
-that launched the Action, inserts into the keyboard or editor, or sets the
-pasteboard. To set the clipboard as well, call `Pasteboard.setString` next to
-it.
+that launched the Action, inserts into the keyboard, or sets the pasteboard. To
+set the clipboard as well, call `Pasteboard.setString` next to it.
 
 ## Sharing and installing
 
-- **Export:** use Export in the action menu (or drag a card out from All Actions
-  / search) to share the single `.caio.js` file (AirDrop, Files, Messages, …).
-  Inside a category, long-press drag is reserved for reordering. Cards use
-  Scripting 3.2.2's native drag reordering: a data-backed `ForEach` with
-  `reorderable` directly inside a `reorderContainer`, with `move` updating the
-  Observable synchronously through `setValue`. Every card carries its Action id
-  as the key of the view it actually renders. The column count adapts to the
-  available width, and the order is stored locally on the device.
+- **Export:** use Export in the action menu to share the single `.caio.js` file
+  (AirDrop, Files, Messages, …). Inside a category, long-press drag is reserved
+  for reordering. Cards use Scripting 3.2.2's native drag reordering: a
+  data-backed `ForEach` with `reorderable` directly inside a
+  `reorderContainer`, with `move` updating the Observable synchronously through
+  `setValue`. Every card carries its Action id as the key of the view it actually
+  renders. The column count adapts to the available width, and the order is
+  stored locally on the device.
 - **Import:** Actions tab → Import → choose a `.js` / `.caio.js` file. CAIO
   shows the parsed name/description and a trust warning before installing.
 - **Edit:** tap a card to edit its code. The context menu separates **Action
@@ -114,11 +114,9 @@ it.
 
 Actions are unsandboxed JavaScript executed in the same script context as CAIO.
 They can read the clipboard, files and network just like CAIO itself. Only
-import Actions you trust; the import dialog is the only gate. Settings → “Enable
-Scripts” is a global kill switch: when off, no Action runs from the app,
-keyboard, widget or Shortcuts.
+import Actions you trust; the import dialog is the only gate.
 
 ## Built-ins
 
 Built-ins ship as flat files in `CAIO/actions/` and are rewritten when CAIO
-updates them. They are normal Actions; export or copy one as a starting point.
+updates them. They are normal Actions; export one as a starting point.

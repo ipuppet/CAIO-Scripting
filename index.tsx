@@ -4,7 +4,7 @@ import { actionStore } from "./domain/actions"
 // Load shared stores before the view tree.  Scripting's current CommonJS
 // transpiler evaluates imports in source order; importing App first can leave
 // its re-exported Actions binding temporarily undefined during a cold start.
-import { App, handleQuery } from "./app/app"
+import { App } from "./app/app"
 import { logger } from "./lib/logger"
 import { errorMessage } from "./lib/errors"
 import { emitClipsChanged } from "./lib/events"
@@ -14,9 +14,9 @@ import { t } from "./lib/i18n"
 const permissionsRequestedKey = "caio.permissions.requested.v1"
 
 async function main() {
-  // Every host (app main, widget, clipboard intent) runs the same warm-up:
-  // both stores settle before the view tree reads them. They are independent,
-  // so the two setups run together instead of one after the other.
+  // Every host (app main, widget) runs the same warm-up: both stores settle
+  // before the view tree reads them. They are independent, so the two setups
+  // run together instead of one after the other.
   await Promise.all([clipStore.initialize(), actionStore.initialize()])
   // A backup created because the schema was unreadable is announced once, here
   // rather than from a view effect: every host runs this and only the app has UI.
@@ -37,13 +37,9 @@ async function main() {
     }
   }
   Script.enableMinimize(true)
-  Script.onResume(event => {
-    void (async () => {
-      if (event.queryParameters) await handleQuery(event.queryParameters)
-      emitClipsChanged()
-    })()
+  Script.onResume(() => {
+    emitClipsChanged()
   })
-  await handleQuery(Script.queryParameters)
   await Navigation.present({ element: <App />, modalPresentationStyle: "fullScreen" })
   if (!Script.isMinimized()) Script.exit()
 }

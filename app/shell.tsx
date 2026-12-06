@@ -10,19 +10,6 @@ export function parseSidebarTag(tag: string | null): SidebarTag {
   return "clips"
 }
 
-export function destinationFromRoute(route: string): SidebarTag {
-  if (route === "actions" || route === "settings" || route === "search") return route
-  return "clips"
-}
-
-export function tabIndexForSidebarTag(tag: string | null): number {
-  const dest = parseSidebarTag(tag)
-  if (dest === "actions") return 1
-  if (dest === "settings") return 2
-  if (dest === "search") return 3
-  return 0
-}
-
 const destinations: {
   tag: SidebarTag
   titleKey: "clips" | "favorite" | "actions" | "search" | "settings"

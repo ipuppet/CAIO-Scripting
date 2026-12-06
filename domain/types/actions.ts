@@ -1,6 +1,6 @@
 import type { ClipCollection, ClipItem } from "./clips"
 
-export type ActionEnvironment = "app" | "clipboard" | "editor" | "keyboard" | "widget" | "intent"
+export type ActionEnvironment = "app" | "clipboard" | "editor" | "keyboard" | "widget"
 
 /** One CAIO Action. Metadata lives in the same single `.js` file as the source. */
 export interface Action {
@@ -10,7 +10,7 @@ export interface Action {
   category: string
   icon: string
   color: string
-  /** Only the main app can present this Action's UI; hosts open CAIO instead of running it. */
+  /** Only the main app can present this Action's UI; other hosts reject it. */
   needsApp: boolean
   version: number
   source: string

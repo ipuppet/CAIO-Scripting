@@ -16,8 +16,8 @@ export function clipImage(store: ClipStore, clip: ClipItem): UIImage | null {
  * image clip whose file is gone. That case deliberately does **not** fall back
  * to `clip.text`: an image clip's text is empty (`addImage` inserts `""`), so a
  * fallback would silently put nothing useful on the pasteboard while reporting
- * success. Every host that copies (app query handler, widget intent, clip list,
- * custom keyboard) therefore gets the same answer from the same call.
+ * success. Every host that copies (widget intent, clip list, custom keyboard)
+ * therefore gets the same answer from the same call.
  */
 export async function copyClip(store: ClipStore, clip: ClipItem): Promise<boolean> {
   if (clip.kind !== "image") {

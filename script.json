@@ -11,8 +11,6 @@
   "iconImage": null,
   "color": "#7C4CB3",
   "version": "0.0.1",
-  "runInApp": false,
-  "intentInputTypes": ["Text", "URLs", "Images", "FileURLs"],
   "permissions": null,
   "author": { "name": "ipuppet", "email": null, "homepage": "https://github.com/ipuppet" },
   "contributors": [],

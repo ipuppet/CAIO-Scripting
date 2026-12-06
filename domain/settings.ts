@@ -11,7 +11,6 @@ export interface CAIOSettings {
   keyboardGrid: boolean
   haptics: boolean
   keyboardFontSize: number
-  widgetSmallTap: "add" | "clips" | "actions"
 }
 
 const key = "caio.settings.v1"
@@ -26,8 +25,7 @@ const defaultSettings: CAIOSettings = {
   keyboardHeight: 260,
   keyboardGrid: false,
   haptics: true,
-  keyboardFontSize: 16,
-  widgetSmallTap: "clips"
+  keyboardFontSize: 16
 }
 
 function integer(value: unknown, fallback: number, minimum: number, maximum: number): number {
@@ -49,9 +47,7 @@ function normalizeSettings(value: Partial<CAIOSettings> | null | undefined): CAI
     keyboardHeight: integer(merged.keyboardHeight, defaultSettings.keyboardHeight, 120, 500),
     keyboardGrid: Boolean(merged.keyboardGrid),
     haptics: Boolean(merged.haptics),
-    keyboardFontSize: integer(merged.keyboardFontSize, defaultSettings.keyboardFontSize, 7, 72),
-    widgetSmallTap:
-      merged.widgetSmallTap === "add" || merged.widgetSmallTap === "actions" ? merged.widgetSmallTap : "clips"
+    keyboardFontSize: integer(merged.keyboardFontSize, defaultSettings.keyboardFontSize, 7, 72)
   }
 }
 

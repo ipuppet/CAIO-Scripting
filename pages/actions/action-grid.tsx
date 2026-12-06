@@ -148,7 +148,7 @@ function ReorderableCardGrid(props: {
 }
 
 /**
- * Second-level Shortcuts view: the cards of one category (or of every category
+ * Second-level Actions view: the cards of one category (or of every category
  * when `category` is `allCategory`, rendered as sections). "All Actions" is a
  * category value, not a separate page, so one component covers both.
  */
