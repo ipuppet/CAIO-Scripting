@@ -103,14 +103,14 @@ export function SettingsRoot(props: { split: boolean; selection?: Observable<str
       >
         <Button
           action={() => {
-            void Safari.openURL("https://github.com/ipuppet/CAIO")
+            void Safari.openURL("https://github.com/ipuppet/CAIO-Scripting")
           }}
         >
           <SettingRow
             title="GitHub"
             systemName="chevron.left.forwardslash.chevron.right"
             color="#000000"
-            value="ipuppet/CAIO"
+            value="ipuppet/CAIO-Scripting"
           />
         </Button>
         <Button
