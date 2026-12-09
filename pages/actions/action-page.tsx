@@ -18,7 +18,7 @@ import type { CategoryRow } from "../../domain/types"
 import { allCategory } from "../../domain/actions"
 import { createCategory, importAction } from "./action-commands"
 
-const defaultCategories = ["General", "Clipboard", "Editor"]
+const defaultCategories = ["General", "Clipboard"]
 
 function categoryRows(actions: Action[], order: string[]): CategoryRow[] {
   const counts = new Map<string, number>()

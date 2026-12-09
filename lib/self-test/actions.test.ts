@@ -90,7 +90,7 @@ export async function runActionSelfTests(root: string, store: ClipStore): Promis
   assert(seen?.id === clip.id, "ctx.clip is not the triggering clip")
   assert(seen?.kind === clip.kind && seen?.tag === clip.tag, "ctx.clip lost the clip's own fields")
   assert(seen?.text === (stored?.text ?? clip.text), "ctx.text is not the clip text")
-  const buffered = (await runtime.run(trigger.id, { env: "editor", clip, text: "buffer" })) as Seen
+  const buffered = (await runtime.run(trigger.id, { env: "clipboard", clip, text: "buffer" })) as Seen
   assert(buffered?.text === "buffer", "ctx.text ignored the caller text")
   const bare = (await runtime.run(trigger.id, { env: "app" })) as Seen
   assert(bare?.id === null && bare?.text === "", "ctx.clip/ctx.text must be empty without a trigger")

@@ -1,11 +1,13 @@
 import type { ActionDefinition } from "../../types"
 
 /**
- * Bumping this rewrites every built-in Action file on the next launch. 7 moved
- * the built-ins off the context's dialog/cache/text wrappers onto Scripting's
- * native APIs, so earlier copies must be replaced.
+ * Built-ins are versioned individually: each one starts at version 1 and only
+ * bumps when that Action's own file changes, so the Info sheet shows a
+ * meaningful per-Action version instead of one global build number.
  */
-export const builtinVersion = 7
+
+/** Built-ins removed from the catalog; the seeder deletes them from existing installs. */
+export const retiredBuiltinIds = ["builtin-tokenize", "builtin-b23-clean", "builtin-find-replace"]
 
 /**
  * Built-in Actions are ordinary single-file Actions. Their sources only use the
@@ -20,7 +22,7 @@ export const builtins: ActionDefinition[] = [
     icon: "doc.text",
     color: "systemOrange",
     needsApp: true,
-    version: builtinVersion,
+    version: 1,
     source: `module.exports = async function (ctx) {
   const image = await Pasteboard.getImage()
   if (image) {
@@ -40,7 +42,7 @@ export const builtins: ActionDefinition[] = [
     icon: "square.and.arrow.up",
     color: "systemOrange",
     needsApp: true,
-    version: builtinVersion,
+    version: 1,
     source: `module.exports = async function (ctx) {
   const data = { clips: await ctx.clips("clips"), favorite: await ctx.clips("favorite") }
   await ShareSheet.present([JSON.stringify(data, null, 2)])
@@ -51,11 +53,11 @@ export const builtins: ActionDefinition[] = [
     id: "builtin-clean-clipboard",
     name: "Clean Clipboard",
     description: "Clears the system clipboard.",
-    category: "Clipboard",
+    category: "General",
     icon: "trash",
     color: "systemRed",
     needsApp: false,
-    version: builtinVersion,
+    version: 1,
     source: `module.exports = async function () {
   await Pasteboard.setString("")
   return ""
@@ -69,7 +71,7 @@ export const builtins: ActionDefinition[] = [
     icon: "link",
     color: "systemBlue",
     needsApp: true,
-    version: builtinVersion,
+    version: 1,
     source: `module.exports = async function (ctx) {
   const urls = ((await Pasteboard.getString()) || "").match(/\\b[a-z][a-z0-9+.-]*:\\/\\/[^\\s]+/gi) || []
   if (urls.length === 0) throw new Error("No URL found")
@@ -85,7 +87,7 @@ export const builtins: ActionDefinition[] = [
     icon: "text.alignleft",
     color: "systemTeal",
     needsApp: false,
-    version: builtinVersion,
+    version: 1,
     source: `module.exports = async function (ctx) {
   const value = ((await Pasteboard.getString()) || "").trim()
   await ctx.update(value)
@@ -101,7 +103,7 @@ export const builtins: ActionDefinition[] = [
     icon: "globe",
     color: "systemBlue",
     needsApp: true,
-    version: builtinVersion,
+    version: 1,
     source: `module.exports = async function (ctx) {
   const text = CustomKeyboard.selectedText || (await Pasteboard.getString()) || ""
   if (!text.trim()) throw new Error("Nothing to translate")
@@ -118,30 +120,6 @@ export const builtins: ActionDefinition[] = [
 }`
   },
   {
-    id: "builtin-b23-clean",
-    name: "Clean Bilibili URL",
-    description: "Expands b23.tv links and removes tracking parameters.",
-    category: "Clipboard",
-    icon: "link.badge.plus",
-    color: "systemPink",
-    needsApp: false,
-    version: builtinVersion,
-    source: `module.exports = async function (ctx) {
-  let output = (await Pasteboard.getString()) || ""
-  const urls = output.match(/https?:\\/\\/[^\\s]+/g) || []
-  if (urls.length === 0) throw new Error("No URL found")
-  for (const original of urls) {
-    if (!/b23\\.tv|bilibili\\.com/.test(original)) continue
-    const response = await fetch(original, { redirect: "follow" })
-    const clean = response.url.replace(/[?#].*$/, "")
-    output = output.replace(original, clean)
-  }
-  await ctx.update(output)
-  await Pasteboard.setString(output)
-  return output
-}`
-  },
-  {
     id: "builtin-raw-github",
     name: "GitHub Raw URL",
     description: "Converts between GitHub blob and raw-content URLs.",
@@ -149,7 +127,7 @@ export const builtins: ActionDefinition[] = [
     icon: "chevron.left.forwardslash.chevron.right",
     color: "systemGray",
     needsApp: false,
-    version: builtinVersion,
+    version: 1,
     source: `module.exports = async function (ctx) {
   let url = ((await Pasteboard.getString()) || "").trim()
   if (url.includes("raw.githubusercontent.com")) {
@@ -164,32 +142,14 @@ export const builtins: ActionDefinition[] = [
 }`
   },
   {
-    id: "builtin-tokenize",
-    name: "Tokenize",
-    description: "Segments the current text into words.",
-    category: "Clipboard",
-    icon: "text.word.spacing",
-    color: "systemCyan",
-    needsApp: true,
-    version: builtinVersion,
-    source: `module.exports = async function (ctx) {
-  const segmenter = new Intl.Segmenter(undefined, { granularity: "word" })
-  const text = CustomKeyboard.selectedText || (await Pasteboard.getString()) || ""
-  const value = Array.from(segmenter.segment(text), part => part.segment).join(" | ")
-  await QuickLook.previewText(value)
-  await Pasteboard.setString(value)
-  return value
-}`
-  },
-  {
     id: "builtin-json-format",
     name: "Format JSON",
     description: "Formats JSON with two-space indentation.",
-    category: "Editor",
+    category: "Clipboard",
     icon: "curlybraces",
     color: "systemIndigo",
     needsApp: false,
-    version: builtinVersion,
+    version: 1,
     source: `module.exports = async function (ctx) {
   const value = JSON.stringify(JSON.parse((await Pasteboard.getString()) || "null"), null, 2)
   await ctx.update(value)
@@ -200,34 +160,14 @@ export const builtins: ActionDefinition[] = [
     id: "builtin-paste",
     name: "Paste",
     description: "Pastes clipboard text into the current editor or keyboard context.",
-    category: "Editor",
+    category: "General",
     icon: "doc.on.clipboard",
     color: "systemRed",
     needsApp: false,
-    version: builtinVersion,
+    version: 1,
     source: `module.exports = async function (ctx) {
   const value = await Pasteboard.getString()
   if (value) await ctx.update(value)
-  return value
-}`
-  },
-  {
-    id: "builtin-find-replace",
-    name: "Find and Replace",
-    description: "Replaces every occurrence of one text with another.",
-    category: "Editor",
-    icon: "character.cursor.ibeam",
-    color: "systemOrange",
-    needsApp: true,
-    version: builtinVersion,
-    source: `module.exports = async function (ctx) {
-  const text = (await Pasteboard.getString()) || ""
-  const find = await Dialog.prompt({ title: "Find", message: "Text to replace in the clipboard" })
-  if (!find) return
-  const replacement = await Dialog.prompt({ title: "Replace with", message: find, defaultValue: "" })
-  if (replacement == null) return
-  const value = text.split(find).join(replacement)
-  await ctx.update(value)
   return value
 }`
   }

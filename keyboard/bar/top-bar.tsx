@@ -1,6 +1,7 @@
 import { HStack, Image, Picker, ScrollView, Spacer, type DynamicShapeStyle, type KeywordsColor } from "scripting"
 import type { ClipCollection } from "../../domain/types"
 import type { Action } from "../../domain/types/actions"
+import { Icon } from "../../lib/icons"
 
 type KeyboardTopBarTabKey = "clips" | "favorite"
 
@@ -108,7 +109,7 @@ export function KeyboardTopBar(props: KeyboardTopBarProps) {
       )}
       <HStack spacing={16} alignment="center">
         <IconButton systemName="square.and.arrow.down.on.square" tint="label" onTap={onCaptureClipboard} />
-        <IconButton systemName="bolt.circle" tint={boltTint} onTap={onToggleActionPanel} />
+        <IconButton systemName={Icon.actionsCircle} tint={boltTint} onTap={onToggleActionPanel} />
         <IconButton systemName="keyboard.chevron.compact.down" tint="label" onTap={() => CustomKeyboard.dismiss()} />
       </HStack>
     </HStack>

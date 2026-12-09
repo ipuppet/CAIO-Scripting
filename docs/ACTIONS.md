@@ -35,7 +35,7 @@ the name). Metadata values are single-line.
 | `@icon`        | SF Symbol name; defaults to `bolt`.                                |
 | `@color`       | Icon background color; defaults to `systemBlue`.                   |
 | `@needs-app`   | `true` when the Action needs CAIO's main app; other hosts reject.  |
-| `@version`     | Integer; used to refresh built-ins, defaults to `1`.               |
+| `@version`     | Integer; defaults to `1`. Bumping a built-in refreshes that file.  |
 
 ## Context
 
@@ -44,13 +44,13 @@ what the runtime cannot provide: writing the result back through CAIO, and
 reading CAIO's clip history. Everything else — the clipboard, dialogs, previews,
 storage, the network — is Scripting's own API.
 
-| Member                   | Description                                                                        |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| `ctx.env`                | `app`, `clipboard`, `editor`, `keyboard` or `widget`.                              |
-| `ctx.clip`               | The clip the Action was triggered from, or `null`.                                 |
-| `ctx.text`               | The text to start from; `""` when there is none.                                   |
-| `ctx.update(value)`      | Updates the current clip, inserts into the keyboard, or sets the clipboard.        |
-| `ctx.clips(collection?)` | Up to 200 clips from `clips`, `favorite` or `trash`.                               |
+| Member                   | Description                                                                 |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `ctx.env`                | `app`, `clipboard`, `keyboard` or `widget`.                                 |
+| `ctx.clip`               | The clip the Action was triggered from, or `null`.                          |
+| `ctx.text`               | The text to start from; `""` when there is none.                            |
+| `ctx.update(value)`      | Updates the current clip, inserts into the keyboard, or sets the clipboard. |
+| `ctx.clips(collection?)` | Up to 200 clips from `clips`, `favorite` or `trash`.                        |
 
 ### The trigger
 
@@ -94,18 +94,17 @@ set the clipboard as well, call `Pasteboard.setString` next to it.
 - **Export:** use Export in the action menu to share the single `.caio.js` file
   (AirDrop, Files, Messages, …). Inside a category, long-press drag is reserved
   for reordering. Cards use Scripting 3.2.2's native drag reordering: a
-  data-backed `ForEach` with `reorderable` directly inside a
-  `reorderContainer`, with `move` updating the Observable synchronously through
-  `setValue`. Every card carries its Action id as the key of the view it actually
-  renders. The column count adapts to the available width, and the order is
-  stored locally on the device.
+  data-backed `ForEach` with `reorderable` directly inside a `reorderContainer`,
+  with `move` updating the Observable synchronously through `setValue`. Every
+  card carries its Action id as the key of the view it actually renders. The
+  column count adapts to the available width, and the order is stored locally on
+  the device.
 - **Import:** Actions tab → Import → choose a `.js` / `.caio.js` file. CAIO
   shows the parsed name/description and a trust warning before installing.
-- **Edit:** tap a card to edit its code. The context menu separates **Action
-  Info** (read-only metadata), **Edit Info** (the file-header comments in a code
-  editor), **Edit Code** (the executable source) and **Edit Full File** (header
-  and source together). Pinned state and ordering stay local to the device and
-  are not written into the file.
+- **Edit:** tap a card to open its read-only **Action Info** sheet. The context
+  menu's **Edit File** opens the header and source together in the code editor;
+  pinning and ordering stay local to the device and are not written into the
+  file.
 - **Delete:** every Action, including a built-in, can be removed from the bottom
   of the context menu or the Action Info sheet. Built-in deletions are
   remembered locally, so the built-in seeder will not recreate them.
@@ -119,4 +118,5 @@ import Actions you trust; the import dialog is the only gate.
 ## Built-ins
 
 Built-ins ship as flat files in `CAIO/actions/` and are rewritten when CAIO
-updates them. They are normal Actions; export one as a starting point.
+updates them. Each built-in carries its own version, so changing one Action only
+refreshes that file. They are normal Actions; export one as a starting point.

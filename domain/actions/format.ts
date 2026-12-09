@@ -79,12 +79,6 @@ export function parseActionFile(content: string, fallbackName: string): ActionDr
   return { ...metadataFromFields(fields, fallbackName), source: trimmedSource }
 }
 
-/** Parses only the metadata header shown by "Edit Info"; rejects a deleted header. */
-export function parseActionHeader(content: string, fallbackName: string): Omit<ActionDraft, "source"> {
-  if (!content.includes(startMarker)) throw new Error(`Action header is missing ${startMarker}`)
-  return metadataFromFields(splitFile(content).fields, fallbackName)
-}
-
 function headerLines(action: ActionDraft): string[] {
   const lines = [startMarker, `// @name ${clean(action.name)}`]
   if (action.description.trim()) lines.push(`// @description ${clean(action.description)}`)
@@ -95,11 +89,6 @@ function headerLines(action: ActionDraft): string[] {
   if (action.version > 1) lines.push(`// @version ${Math.floor(action.version)}`)
   lines.push(endMarker)
   return lines
-}
-
-/** Serializes only the metadata header, for the "Edit Info" code editor. */
-export function serializeActionHeader(action: ActionDraft): string {
-  return headerLines(action).join("\n")
 }
 
 /** Serializes metadata + source into the single-file format used for sharing. */

@@ -4,7 +4,7 @@ import { emitActionsChanged } from "../../lib/events"
 import { removeIfExists } from "../../lib/files"
 import { actionsRoot } from "../../lib/paths"
 import type { Action, ActionDefinition, ActionDraft } from "../types"
-import { builtins, builtinVersion } from "./builtins"
+import { builtins, retiredBuiltinIds } from "./builtins"
 import { compileActionSource } from "./compile"
 import { exportedFileSuffix, parseActionFile, serializeActionFile } from "./format"
 import {
@@ -75,13 +75,31 @@ export class ActionStore {
     } catch {
       /* A corrupted built-in file is replaced below. */
     }
-    if (existing && existing.version >= builtinVersion) return false
-    await this.writeDraft(builtin.id, { ...builtin, version: builtinVersion })
+    // Versions are per-Action: a bump in the definition refreshes just that file.
+    // Earlier global build numbers therefore get rewritten down to v1 once.
+    if (existing && existing.version === builtin.version) return false
+    await this.writeDraft(builtin.id, builtin)
     return true
   }
 
+  /** Deletes built-ins this build no longer ships, so an upgrade removes them from existing installs. */
+  private async retireBuiltins(): Promise<number> {
+    let removed = 0
+    for (const id of retiredBuiltinIds) {
+      try {
+        const path = this.actionPath(id)
+        if (!(await FileManager.exists(path))) continue
+        await removeIfExists(path)
+        removed++
+      } catch (error) {
+        await logger.warn(`Unable to retire built-in action ${id}`, error)
+      }
+    }
+    return removed
+  }
+
   private async seedBuiltins(): Promise<number> {
-    let repaired = 0
+    let repaired = await this.retireBuiltins()
     for (const builtin of builtins) {
       try {
         if (await this.seedBuiltin(builtin)) repaired++
@@ -101,7 +119,7 @@ export class ActionStore {
     this.seeding = (async () => {
       await FileManager.createDirectory(this.root, true)
       const repaired = await this.seedBuiltins()
-      if (repaired > 0) await logger.info(`CAIO seeded ${repaired} built-in action(s)`)
+      if (repaired > 0) await logger.info(`CAIO repaired ${repaired} built-in action(s)`)
       this.initialized = true
     })()
     try {

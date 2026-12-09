@@ -20,16 +20,6 @@ import { onActionsChanged, onClipsChanged } from "../../lib/events"
 import { clipRowBody } from "../clips/clip-row"
 import { ClipEditPage } from "../clips/clip-edit-page"
 import { actionQuickControls, actionMenuHandlers } from "../actions/action-menu"
-import {
-  deleteAction,
-  editFile,
-  editInfo,
-  editSource,
-  exportAction,
-  presentActionInfo,
-  runAction,
-  togglePinned
-} from "../actions/action-commands"
 
 type SearchPick =
   | { kind: "clip"; clip: ClipItem; collection: "clips" | "favorite" }
@@ -194,7 +184,7 @@ function ActionSearchRow({
   const handlers = actionMenuHandlers({ action, onReload: reload })
 
   return (
-    <HStack spacing={12} onTapGesture={onOpen ?? handlers.onEditSource}>
+    <HStack spacing={12} onTapGesture={onOpen ?? handlers.onShowInfo}>
       <Label title={action.name} systemImage={action.icon} />
       <Spacer />
       {actionQuickControls(handlers)}

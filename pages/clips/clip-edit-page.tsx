@@ -83,7 +83,7 @@ export function ClipEditPage({
   const runAction = async () => {
     // `text` is the unsaved buffer, which no store lookup could recover, so it
     // rides along as the run's starting text.
-    const result = await pickAndRunAction({ env: "editor", clip: clip ?? null, text })
+    const result = await pickAndRunAction({ clip: clip ?? null, text })
     if (result !== null) {
       setText(result)
       if (looksLikeMarkdown(result)) setShowMarkdownPreview(true)
@@ -137,7 +137,7 @@ export function ClipEditPage({
                 {!isImage && (
                   <Button
                     title={t("actions")}
-                    systemImage={Icon.actions}
+                    systemImage={Icon.actionsCircle}
                     action={() => {
                       void runAction()
                     }}

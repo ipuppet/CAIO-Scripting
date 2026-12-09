@@ -5,9 +5,6 @@ import { alertError } from "../../lib/errors"
 import { t } from "../../lib/i18n"
 import { pickClipAction } from "./clip-action-sheet"
 
-/** Environments an Action can be started from a clip; `app` is the clip list, `editor` the clip editor. */
-export type ClipActionEnvironment = "clipboard" | "editor"
-
 /**
  * How many Actions the clip menu lists directly before the rest move behind
  * "All Actions". The rows sit under Copy/Share/Tag, so a short list keeps the
@@ -23,17 +20,16 @@ export interface ClipActionMenuHandlers {
 }
 
 /**
- * Runs one Action in the given environment, returning whatever text it produced.
+ * Runs one Action in the clipboard environment, returning whatever text it
+ * produced. Starting from a clip list row and from the clip editor are the same
+ * environment; only the starting text differs.
  *
  * The clip and its text travel on the run, so `ctx.clip` / `ctx.text` are the
  * clip the user acted on rather than whatever the pasteboard happens to hold.
  */
-async function runAction(
-  action: Action,
-  options: { env: ClipActionEnvironment; clip: ClipItem | null; text?: string | null }
-) {
+async function runAction(action: Action, options: { clip: ClipItem | null; text?: string | null }) {
   const result = await getActionRuntime().run(action.id, {
-    env: options.env,
+    env: "clipboard",
     clip: options.clip,
     text: options.text ?? options.clip?.text ?? null
   })
@@ -47,7 +43,6 @@ async function runAction(
  */
 export async function runClipAction(options: {
   action: Action
-  env: ClipActionEnvironment
   clip: ClipItem | null
   /** Starting text when it differs from `clip.text`, e.g. the editor's unsaved buffer. */
   text?: string | null
@@ -62,8 +57,8 @@ export async function runClipAction(options: {
 
 /**
  * Asks which Action to run for a clip, then runs it. The clip list and the clip
- * editor both offer this menu; the environment and the starting text differ, so
- * both stay with the caller.
+ * editor both offer this menu; only the starting text differs, so both stay
+ * with the caller.
  *
  * The picker *is* the Actions tab (see `clip-action-sheet`), not a lookalike or
  * a text action sheet, so a clip Action is found in the same folders, in the
@@ -75,7 +70,6 @@ export async function runClipAction(options: {
  * without a pick or the Action failed.
  */
 export async function pickAndRunAction(options: {
-  env: ClipActionEnvironment
   clip: ClipItem | null
   text?: string | null
 }): Promise<string | null> {
@@ -98,7 +92,6 @@ export async function inlineClipActions(): Promise<Action[]> {
  * "All Actions" opens the complete catalog in a sheet.
  */
 export function clipActionMenu(options: {
-  env: ClipActionEnvironment
   clip: ClipItem | null
   /** Starting text when it differs from `clip.text`, e.g. the editor's unsaved buffer. */
   text?: string | null

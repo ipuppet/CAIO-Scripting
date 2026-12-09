@@ -13,9 +13,9 @@ export const Icon = {
   unfavorite: "star.slash",
   copy: "doc.on.doc",
   run: "play.fill",
-  info: "info.circle",
   edit: "pencil",
   more: "ellipsis.circle",
   tag: "tag",
-  actions: "bolt"
+  actions: "bolt",
+  actionsCircle: "bolt.circle"
 } as const

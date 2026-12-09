@@ -1,12 +1,6 @@
 import { compileActionSource } from "./compile"
 import type { ActionRun } from "./context"
-import {
-  exportedFileSuffix,
-  parseActionFile,
-  parseActionHeader,
-  serializeActionFile,
-  serializeActionHeader
-} from "./format"
+import { exportedFileSuffix, parseActionFile, serializeActionFile } from "./format"
 import { ActionStore, actionStore } from "./store"
 import { ActionRuntime } from "./runtime"
 
@@ -19,9 +13,7 @@ export {
   compileActionSource,
   exportedFileSuffix,
   parseActionFile,
-  parseActionHeader,
-  serializeActionFile,
-  serializeActionHeader
+  serializeActionFile
 }
 
 /**

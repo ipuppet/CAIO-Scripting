@@ -14,15 +14,7 @@ import {
   Text,
   VStack
 } from "scripting"
-import {
-  getActionRuntime,
-  actionStore,
-  parseActionFile,
-  parseActionHeader,
-  serializeActionFile,
-  serializeActionHeader,
-  type Action
-} from "../../domain/actions"
+import { getActionRuntime, actionStore, parseActionFile, serializeActionFile, type Action } from "../../domain/actions"
 import { addCreatedCategory } from "../../domain/actions/prefs"
 import { allCategory } from "../../domain/actions"
 import { Icon } from "../../lib/icons"
@@ -46,12 +38,22 @@ function ActionInfoSheet({ action, onDelete }: { action: Action; onDelete?: () =
         return (
           <NavigationStack>
             <ScrollView navigationTitle={action.name} toolbarTitleDisplayMode="inline" padding>
-              <VStack alignment="leading" spacing={12}>
-                <Markdown
-                  content={action.description.trim() || t("noDescription")}
-                  theme="github"
-                  useDefaultHighlighterTheme
-                />
+              <VStack alignment="leading" spacing={12} frame={{ maxWidth: "infinity", alignment: "leading" }}>
+                <VStack
+                  alignment="leading"
+                  padding={{ horizontal: 14, vertical: 12 }}
+                  frame={{ maxWidth: "infinity", alignment: "leading" }}
+                  background="secondarySystemBackground"
+                  clipShape={{ type: "rect", cornerRadius: 12 }}
+                >
+                  <Markdown
+                    content={action.description.trim() || t("noDescription")}
+                    theme="basic"
+                    useDefaultHighlighterTheme
+                    scrollable={false}
+                    frame={{ maxWidth: "infinity", alignment: "leading" }}
+                  />
+                </VStack>
                 <Text font="footnote" foregroundStyle="secondaryLabel">
                   {`v${action.version} · ${action.category}`}
                 </Text>
@@ -99,7 +101,7 @@ export async function runAction(action: Action): Promise<void> {
 
 /**
  * Opens `initialContent` in the code editor, then applies what the user saved.
- * The three edit entries below differ only in what they serialize in and how the
+ * The two edit entries below differ only in what they serialize in and how the
  * edited text is parsed back, so that is all they supply.
  */
 async function editActionFile(
@@ -135,26 +137,12 @@ export async function editSource(action: Action, reload: () => Promise<void>): P
   )
 }
 
-/** Edits only the file header comments in a code editor, leaving the source untouched. */
-export async function editInfo(action: Action, reload: () => Promise<void>): Promise<void> {
-  await editActionFile(
-    action,
-    serializeActionHeader(action),
-    t("editInfo"),
-    async content => {
-      const header = parseActionHeader(content, action.name)
-      await actionStore.save({ ...action, ...header })
-    },
-    reload
-  )
-}
-
 /** Edits the complete `.js` file: header comments and executable source together. */
 export async function editFile(action: Action, reload: () => Promise<void>): Promise<void> {
   await editActionFile(
     action,
     serializeActionFile(action),
-    t("editFullFile"),
+    t("editFile"),
     async content => {
       const draft = parseActionFile(content, action.name)
       await actionStore.save({ ...action, ...draft })

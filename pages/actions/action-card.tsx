@@ -15,14 +15,15 @@ function toMenuHandlers(props: ActionCardProps): ActionMenuHandlers {
 }
 
 /**
- * Action card: tap → edit source; long-press drag → reorder (owned by
- * the parent's reorder container); context/ellipsis menus.
+ * Action card: tap → show info; long-press drag → reorder (owned by the
+ * parent's reorder container); context/ellipsis menus.
  *
- * The clip picker embeds this very card, where Edit has no place: a tap on a
- * clip's card is the pick. `onPick` switches the tap target for that host only.
+ * The clip picker embeds this very card, where showing info has no place: a tap
+ * on a clip's card is the pick. `onPick` switches the tap target for that host
+ * only.
  */
-export function ActionCard(props: ActionMenuHandlers & { itemKey?: string; onPick?: () => void }) {
-  const { action, onEditSource, itemKey, onPick } = props
+export function ActionCard(props: ActionCardProps) {
+  const { action, onShowInfo, itemKey, onPick } = props
   // `onPick` is a host concern, not a menu item, so the menus get the handlers only.
   const menuProps = toMenuHandlers(props)
   const preview = (
@@ -52,7 +53,7 @@ export function ActionCard(props: ActionMenuHandlers & { itemKey?: string; onPic
       key={itemKey}
       {...actionCardStyle}
       frame={{ maxWidth: "infinity", minHeight: 100, maxHeight: "infinity" }}
-      onTapGesture={onPick ?? onEditSource}
+      onTapGesture={onPick ?? onShowInfo}
       contextMenu={{
         preview,
         menuItems: actionMenuItems(menuProps)

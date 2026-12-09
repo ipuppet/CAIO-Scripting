@@ -5,7 +5,7 @@ import { createActionContext, type ActionRun, type ActionStoreLike } from "./con
 import type { ActionStore } from "./store"
 
 /** Environments that can present UI / run from the main app process. */
-const appEnvironments: Array<ActionRun["env"]> = ["app", "clipboard", "editor"]
+const appEnvironments: Array<ActionRun["env"]> = ["app", "clipboard"]
 
 export class ActionRuntime {
   /** `actionStore` holds the Action files; `store` is the clip side Actions read/write. */

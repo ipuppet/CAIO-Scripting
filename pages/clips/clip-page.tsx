@@ -268,7 +268,7 @@ export function useClipsSession(collection: ClipCollection) {
                       clip,
                       collection,
                       actions,
-                      actionMenu: clipActionMenu({ env: "clipboard", clip, onReload: reload }),
+                      actionMenu: clipActionMenu({ clip, onReload: reload }),
                       onReload: reload,
                       onCopy: copy
                     })
