@@ -40,6 +40,14 @@ export function ActionPanel(props: { actions: Action[]; onRun: (action: Action) 
       <Text font="body" lineLimit={1}>
         {action.name}
       </Text>
+      {action.needsApp ? (
+        <Image
+          systemName="arrow.up.forward.app"
+          font="caption2"
+          foregroundStyle="tertiaryLabel"
+          accessibilityLabel={t("needsApp")}
+        />
+      ) : null}
     </HStack>
   )
 

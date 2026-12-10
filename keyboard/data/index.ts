@@ -3,4 +3,5 @@
 export { readSwitchAfterInsert, writeSwitchAfterInsert } from "./prefs"
 export { runKeyboardAction } from "./run-action"
 export { useKeyboardActions } from "./use-actions"
+export { useCurrentClipboard, type CurrentClipboard } from "./use-clipboard"
 export { useKeyboardClips, type KeyboardClips } from "./use-clips"

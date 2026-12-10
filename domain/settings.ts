@@ -8,6 +8,7 @@ export interface CAIOSettings {
   trashRetentionDays: number
   maxImageDimension: number
   keyboardHeight: number
+  keyboardAutoHeight: boolean
   keyboardGrid: boolean
   haptics: boolean
   keyboardFontSize: number
@@ -23,6 +24,7 @@ const defaultSettings: CAIOSettings = {
   trashRetentionDays: 30,
   maxImageDimension: 2048,
   keyboardHeight: 260,
+  keyboardAutoHeight: true,
   keyboardGrid: false,
   haptics: true,
   keyboardFontSize: 16
@@ -45,6 +47,7 @@ function normalizeSettings(value: Partial<CAIOSettings> | null | undefined): CAI
     trashRetentionDays: integer(merged.trashRetentionDays, defaultSettings.trashRetentionDays, 0, 3650),
     maxImageDimension: integer(merged.maxImageDimension, defaultSettings.maxImageDimension, 256, 8192),
     keyboardHeight: integer(merged.keyboardHeight, defaultSettings.keyboardHeight, 120, 500),
+    keyboardAutoHeight: Boolean(merged.keyboardAutoHeight),
     keyboardGrid: Boolean(merged.keyboardGrid),
     haptics: Boolean(merged.haptics),
     keyboardFontSize: integer(merged.keyboardFontSize, defaultSettings.keyboardFontSize, 7, 72)

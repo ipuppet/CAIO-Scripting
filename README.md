@@ -7,7 +7,7 @@
 
 - **Clipboard history** — text and images are saved automatically; favorites, trash, search, and per-item editing.
 - **Actions** — small JavaScript files (`*.caio.js`) that transform text or image clips. Built-in actions ship with the app, and any action can be exported, imported, or edited in place. See [docs/ACTIONS.md](docs/ACTIONS.md) for the file format and the `ctx` API.
-- **Custom keyboard** — a clipboard/action keyboard with adjustable height, font size, and grid layout.
+- **Custom keyboard** — a clipboard/action keyboard with automatic or fixed height, font size, and grid layout.
 - **Widgets** — recent clips, favorites, or actions in every widget family.
 - **Settings** — retention, limits, image size, and haptics.
 - English and Simplified Chinese UI.

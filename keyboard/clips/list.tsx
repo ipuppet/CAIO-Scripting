@@ -1,12 +1,11 @@
 import { Group, HStack, ScrollView, VStack, type VirtualNode } from "scripting"
 import type { ClipCollection, ClipItem } from "../../domain/types"
 import { clipCommandButton, clipDeleteButton, clipRowBody, clipRowCommands } from "../../pages/clips/clip-row"
+import { clipCardBackground, clipCardShape } from "./clip-card"
+import { clipListMetrics } from "./metrics"
 
 /** One margin above and below the rows, so they clear the bars by the same amount the grid does. */
-const dataInset = 6
-const rowGap = 6
-/** The least a row may shrink to and still show its thumbnail, title and tag. */
-const rowMinHeight = 56
+const { inset: dataInset, gap: rowGap, minHeight: rowMinHeight } = clipListMetrics
 
 /**
  * The keyboard's clip list: the rows of one collection inside the data area.
@@ -72,9 +71,9 @@ function ClipRow(props: {
       padding={{ vertical: 10 }}
       frame={{ maxWidth: "infinity", minHeight: rowMinHeight }}
       alignment="top"
-      background={{ light: "rgba(242,242,247,0.98)" as const, dark: "rgba(28,28,30,0.98)" as const }}
-      clipShape={{ type: "rect", cornerRadius: 12 }}
-      contentShape={{ type: "rect", cornerRadius: 12 }}
+      background={clipCardBackground}
+      clipShape={clipCardShape}
+      contentShape={clipCardShape}
       onTapGesture={onInsert}
       contextMenu={{
         menuItems: (

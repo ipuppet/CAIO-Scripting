@@ -158,6 +158,38 @@ export function useClipsSession(collection: ClipCollection) {
   }) => {
     const { wide, showCollectionPicker, onCollectionChange } = opts
     const emptyIcon = collection === "favorite" ? "star" : "doc.on.clipboard"
+    // Edit actions live in the list's own bottom inset rather than the toolbar's bottom bar:
+    // the compact tab bar sits over that bar, while an inset is part of the list and clears it.
+    // The same inset works in the wide split view, so both layouts share one code path.
+    const editActions = (
+      <EnvironmentValuesReader keys={["editMode"]}>
+        {env => {
+          if (env.editMode?.isEditing !== true || selection.value.length === 0) return <Group />
+          return (
+            <HStack
+              frame={{ maxWidth: "infinity" }}
+              padding={{ horizontal: 16, vertical: 8 }}
+              background="barMaterial"
+            >
+              <Button
+                title={collection === "favorite" ? t("moveToClips") : t("moveToFavorite")}
+                action={() => {
+                  void moveSelected(collection === "favorite" ? "clips" : "favorite")
+                }}
+              />
+              <Spacer />
+              <Button
+                title={t("delete")}
+                role="destructive"
+                action={() => {
+                  void removeSelected()
+                }}
+              />
+            </HStack>
+          )
+        }}
+      </EnvironmentValuesReader>
+    )
     return (
       <List
         navigationTitle={collection === "favorite" ? t("favorite") : t("clips")}
@@ -178,9 +210,15 @@ export function useClipsSession(collection: ClipCollection) {
             />
           ) : undefined
         }
+        safeAreaInset={{
+          bottom: {
+            spacing: 0,
+            content: editActions
+          }
+        }}
         toolbar={{
           topBarTrailing: [
-            <EnvironmentValuesReader keys={["editMode"]}>
+            <EnvironmentValuesReader key="add" keys={["editMode"]}>
               {env => {
                 const editing = env.editMode?.isEditing === true
                 return wide ? (
@@ -195,33 +233,8 @@ export function useClipsSession(collection: ClipCollection) {
                 )
               }}
             </EnvironmentValuesReader>,
-            <EditButton />
-          ],
-          bottomBar: (
-            <EnvironmentValuesReader keys={["editMode"]}>
-              {env => {
-                if (env.editMode?.isEditing !== true || selection.value.length === 0) return <Group />
-                return (
-                  <HStack>
-                    <Button
-                      title={collection === "favorite" ? t("moveToClips") : t("moveToFavorite")}
-                      action={() => {
-                        void moveSelected(collection === "favorite" ? "clips" : "favorite")
-                      }}
-                    />
-                    <Spacer />
-                    <Button
-                      title={t("delete")}
-                      role="destructive"
-                      action={() => {
-                        void removeSelected()
-                      }}
-                    />
-                  </HStack>
-                )
-              }}
-            </EnvironmentValuesReader>
-          )
+            <EditButton key="edit" />
+          ]
         }}
       >
         {showCollectionPicker ? (

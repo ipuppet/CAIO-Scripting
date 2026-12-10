@@ -69,6 +69,11 @@ export function KeyboardSettings() {
             value={String(settings.keyboardFontSize)}
           />
         </Button>
+      </Section>
+      <Section footer={<Text>{t("autoHeightHint")}</Text>}>
+        <Toggle value={settings.keyboardAutoHeight} onChanged={value => change({ keyboardAutoHeight: value })}>
+          <SettingRow title={t("autoHeight")} systemName="arrow.up.and.down.square" color="#8E8E93" />
+        </Toggle>
         <Button
           action={() => {
             void askHeight()
