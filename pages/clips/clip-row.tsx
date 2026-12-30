@@ -1,16 +1,18 @@
 import {
   Button,
   Group,
+  HStack,
   Image,
   Section,
   Spacer,
   Text,
   VStack,
   type ButtonRole,
+  type CommonViewProps,
   type KeywordsColor,
   type VirtualNode
 } from "scripting"
-import { clipStore } from "../../domain/clips"
+import { clipImage, clipStore } from "../../domain/clips"
 import type { ClipCollection, ClipItem } from "../../domain/types"
 import type { Action } from "../../domain/actions"
 import { Icon } from "../../lib/icons"
@@ -53,6 +55,40 @@ export function clipRowBody(clip: ClipItem, options: { titleLineLimit?: number }
       <Spacer />
     </>
   )
+}
+
+/** Drag preview: the row's own body, so the lifted card always shows the clip. */
+function clipDragPreview(clip: ClipItem): VirtualNode {
+  return (
+    <HStack
+      spacing={10}
+      padding={{ horizontal: 14, vertical: 10 }}
+      frame={{ width: 280 }}
+      background="systemBackground"
+      clipShape={{ type: "rect", cornerRadius: 12 }}
+    >
+      {clipRowBody(clip, { titleLineLimit: 1 })}
+    </HStack>
+  )
+}
+
+/**
+ * Makes a clip row a drag source for other apps. Text clips offer their text;
+ * image clips offer the full-resolution image (loaded lazily, only once a drag
+ * actually starts). An image whose file is gone falls back to the clip's tag so
+ * the drag still carries something rather than throwing.
+ */
+export function clipDragSource(clip: ClipItem): CommonViewProps["onDrag"] {
+  return {
+    data: () => {
+      if (clip.kind === "image") {
+        const image = clipImage(clipStore, clip)
+        if (image) return ItemProvider.fromUIImage(image)
+      }
+      return ItemProvider.fromText(clip.text || clip.tag || "")
+    },
+    preview: clipDragPreview(clip)
+  }
 }
 
 /** One clip command, worded and drawn the way the app words it. */

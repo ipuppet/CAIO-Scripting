@@ -382,6 +382,22 @@ export class ClipStore {
     this.changed()
   }
 
+  /**
+   * Persists the exact row order of a collection (by id) in one transaction.
+   * Used by drag reordering so the stored positions always match what the list
+   * displays, regardless of which row moved or how many rows moved together.
+   */
+  async reorderCollection(collection: ClipCollection, ids: string[]): Promise<void> {
+    await this.initialize()
+    if (ids.length === 0) return
+    const steps: SQLite.TransactionStep[] = ids.map((id, index) => ({
+      sql: "UPDATE clips SET position = ?, updated_at = ? WHERE id = ? AND collection = ?",
+      args: [index, Date.now(), id, collection]
+    }))
+    await this.database.transaction(steps, { kind: "immediate" })
+    this.changed()
+  }
+
   async reorder(collection: ClipCollection, from: number, to: number): Promise<void> {
     const clips = await this.list(collection)
     const moving = clips[from]

@@ -9,6 +9,7 @@ import {
   Text,
   TextField,
   VStack,
+  ZStack,
   useEffect,
   useRef,
   useState
@@ -48,6 +49,12 @@ export function ClipEditPage({
   const [text, setText] = useState(initial)
   /** Markdown opens in preview; user can switch to the simple text field. */
   const [showMarkdownPreview, setShowMarkdownPreview] = useState(() => !isImage && looksLikeMarkdown(initial))
+  /**
+   * A vertical TextField only takes taps on its text, not on the blank space of
+   * its frame. Re-mounting it with `autofocus` on any tap makes the whole page
+   * raise the keyboard; blurring drops back to the tap-to-focus layer.
+   */
+  const [armed, setArmed] = useState(!clip)
   const didSave = useRef(false)
 
   useEffect(() => {
@@ -186,18 +193,38 @@ export function ClipEditPage({
             <ScrollView padding frame={{ maxWidth: "infinity", maxHeight: "infinity" }}>
               <Markdown content={text || " "} theme="github" useDefaultHighlighterTheme />
             </ScrollView>
-          ) : (
+          ) : armed ? (
             <TextField
               title=""
               prompt={t("clips")}
               value={text}
               onChanged={setText}
               axis="vertical"
-              autofocus={!clip}
+              autofocus
               textFieldStyle="plain"
               padding
+              onBlur={() => setArmed(false)}
               frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}
             />
+          ) : (
+            <ZStack
+              alignment="topLeading"
+              contentShape="rect"
+              frame={{ maxWidth: "infinity", maxHeight: "infinity" }}
+              onTapGesture={() => setArmed(true)}
+            >
+              <TextField
+                title=""
+                prompt={t("clips")}
+                value={text}
+                onChanged={setText}
+                axis="vertical"
+                textFieldStyle="plain"
+                allowsHitTesting={false}
+                padding
+                frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }}
+              />
+            </ZStack>
           )}
         </VStack>
       )}
