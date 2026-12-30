@@ -75,7 +75,7 @@ export function KeyboardClipGrid(props: {
     <ScrollView axes="horizontal">
       {/* The padding is inside the scroll content: a horizontal ScrollView aligns its content to
           the top, so without it the cards would sit flush against the top bar. */}
-      <HStack spacing={8} padding={{ vertical: clipGridMetrics.inset }}>
+      <HStack spacing={clipGridMetrics.gap} padding={{ vertical: clipGridMetrics.inset }}>
         {clips.map(clip => cell(clip, clip.kind === "image" ? imageCell(clip) : textCell(clip, clip.text)))}
       </HStack>
     </ScrollView>

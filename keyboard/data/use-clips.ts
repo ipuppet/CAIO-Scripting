@@ -16,8 +16,6 @@ import { readSwitchAfterInsert } from "./prefs"
 export interface KeyboardClips {
   /** The selected collection's rows; empty until its query lands, so no other tab's clips flash. */
   clips: ClipItem[]
-  /** True once this tab's query has landed, including an empty result. */
-  loaded: boolean
   /** Text is typed into the host; an image fills the pasteboard instead. */
   insertClip: (clip: ClipItem) => Promise<void>
   /** Types raw text into the host, for the pasteboard preview that has no stored clip yet. */
@@ -193,7 +191,6 @@ export function useKeyboardClips(collection: ClipCollection): KeyboardClips {
 
   return {
     clips: loadedCollection === collection ? rows : [],
-    loaded: loadedCollection === collection,
     insertClip,
     insertText,
     copyClip,

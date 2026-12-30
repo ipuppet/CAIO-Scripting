@@ -1,4 +1,5 @@
 import type { ClipItem } from "../types"
+import { keyboardMinHeight } from "../../keyboard/clips/metrics"
 import { logger } from "../../lib/logger"
 import type { ClipStore } from "./store"
 
@@ -75,5 +76,5 @@ export const numericSettingLimits: Record<NumericSettingKey, NumericSettingLimit
   maxImageDimension: { minimum: 256, maximum: 8192 },
   maxTextLength: { minimum: 1, maximum: 1000000 },
   keyboardFontSize: { minimum: 10, maximum: 30 },
-  keyboardHeight: { minimum: 216, maximum: 420 }
+  keyboardHeight: { minimum: keyboardMinHeight, maximum: 420 }
 }

@@ -1,5 +1,25 @@
-import { Button, Form, Navigation, NavigationStack, Section, Text, TextField, Toggle, useState } from "scripting"
-import { numericSettingLimits } from "../../domain/clips"
+import {
+  Button,
+  Form,
+  HStack,
+  Navigation,
+  NavigationStack,
+  Section,
+  Slider,
+  Spacer,
+  Text,
+  TextField,
+  Toggle,
+  VStack,
+  useEffect,
+  useState,
+  type VirtualNode
+} from "scripting"
+import { numericSettingLimits, parseSettingNumber } from "../../domain/clips"
+import {
+  clearKeyboardHeightEditing,
+  markKeyboardHeightEditing
+} from "../../domain/keyboard-height-editing"
 import { getSettings, updateSettings } from "../../domain/settings"
 import { t } from "../../lib/i18n"
 import { SettingRow } from "./setting-row"
@@ -11,8 +31,71 @@ function KeyboardTrialField() {
   return <TextField title={t("tryKeyboardField")} autofocus value={text} onChanged={setText} />
 }
 
+/**
+ * Height adjustment sheet: the slider sets the height coarsely, the number above it shows the
+ * current value, and tapping that number focuses it for an exact value. Opening the sheet focuses
+ * the field, so the keyboard comes up with the slider.
+ */
+function KeyboardHeightEditor(props: { onDone: () => void }): VirtualNode {
+  const limits = numericSettingLimits.keyboardHeight
+  const initial = getSettings().keyboardHeight
+  const [height, setHeight] = useState(initial)
+  const [text, setText] = useState(String(initial))
+
+  const applyHeight = (value: number) => {
+    const next = Math.min(limits.maximum, Math.max(limits.minimum, Math.round(value)))
+    setHeight(next)
+    setText(String(next))
+    updateSettings({ keyboardHeight: next })
+  }
+  const changeText = (value: string) => {
+    setText(value)
+    const parsed = parseSettingNumber(value, limits)
+    if (parsed === null) return
+    setHeight(parsed)
+    updateSettings({ keyboardHeight: parsed })
+  }
+  // A partial or out-of-range entry is not applied; restore the field to the height in effect.
+  const restoreText = () => setText(String(height))
+
+  // Keep the keyboard's fast-poll lease alive only while this sheet is open.
+  useEffect(() => {
+    markKeyboardHeightEditing()
+    const timer = setInterval(markKeyboardHeightEditing, 1000)
+    return () => {
+      clearInterval(timer)
+      clearKeyboardHeightEditing()
+    }
+  }, [])
+
+  return (
+    <VStack spacing={20} padding={{ horizontal: 20, top: 16, bottom: 24 }} frame={{ maxWidth: "infinity" }}>
+      <HStack>
+        <Text font="headline">{t("height")}</Text>
+        <Spacer />
+        <Button title={t("done")} action={props.onDone} />
+      </HStack>
+      <TextField
+        title={t("height")}
+        value={text}
+        onChanged={changeText}
+        onBlur={restoreText}
+        onSubmit={restoreText}
+        autofocus
+        keyboardType="numberPad"
+        textFieldStyle="plain"
+        font="title"
+        multilineTextAlignment="center"
+        frame={{ maxWidth: "infinity" }}
+      />
+      <Slider min={limits.minimum} max={limits.maximum} step={1} value={height} onChanged={applyHeight} />
+    </VStack>
+  )
+}
+
 export function KeyboardSettings() {
   const [settings, setSettings] = useState(getSettings())
+  const [editingHeight, setEditingHeight] = useState(false)
   const change = (patch: Partial<typeof settings>) => setSettings(updateSettings(patch))
 
   const askFontSize = async () => {
@@ -22,15 +105,6 @@ export function KeyboardSettings() {
       limits: numericSettingLimits.keyboardFontSize
     })
     if (number !== null) change({ keyboardFontSize: number })
-  }
-
-  const askHeight = async () => {
-    const number = await askSettingNumber({
-      title: t("height"),
-      value: settings.keyboardHeight,
-      limits: numericSettingLimits.keyboardHeight
-    })
-    if (number !== null) change({ keyboardHeight: number })
   }
 
   // A real text field, so the keyboard under test is the one the system will show.
@@ -47,7 +121,14 @@ export function KeyboardSettings() {
   }
 
   return (
-    <Form navigationTitle={t("keyboard")}>
+    <Form
+      navigationTitle={t("keyboard")}
+      sheet={{
+        isPresented: editingHeight,
+        onChanged: setEditingHeight,
+        content: <KeyboardHeightEditor onDone={() => setEditingHeight(false)} />
+      }}
+    >
       <Section>
         <Button action={tryKeyboard}>
           <SettingRow title={t("tryKeyboard")} systemName="keyboard" color="#1899c4" />
@@ -70,21 +151,9 @@ export function KeyboardSettings() {
           />
         </Button>
       </Section>
-      <Section footer={<Text>{t("autoHeightHint")}</Text>}>
-        <Toggle value={settings.keyboardAutoHeight} onChanged={value => change({ keyboardAutoHeight: value })}>
-          <SettingRow title={t("autoHeight")} systemName="arrow.up.and.down.square" color="#8E8E93" />
-        </Toggle>
-        <Button
-          action={() => {
-            void askHeight()
-          }}
-        >
-          <SettingRow
-            title={t("height")}
-            systemName="arrow.up.and.down"
-            color="#8E8E93"
-            value={String(settings.keyboardHeight)}
-          />
+      <Section>
+        <Button action={() => setEditingHeight(true)}>
+          <SettingRow title={t("height")} systemName="arrow.up.and.down" color="#8E8E93" />
         </Button>
       </Section>
       <Section>

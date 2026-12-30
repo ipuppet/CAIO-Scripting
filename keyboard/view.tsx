@@ -7,13 +7,17 @@
 
 import { VStack, useEffect, useState, type VirtualNode } from "scripting"
 import type { Action } from "../domain/actions"
-import { getSettings } from "../domain/settings"
 import type { ClipCollection } from "../domain/types"
 import { t } from "../lib/i18n"
 import { ActionPanel, KeyboardRow, KeyboardTopBar } from "./bar/index"
 import { KeyboardClipContent } from "./clips/content"
-import { autoKeyboardHeight } from "./clips/metrics"
-import { runKeyboardAction, useCurrentClipboard, useKeyboardActions, useKeyboardClips } from "./data/index"
+import {
+  runKeyboardAction,
+  useCurrentClipboard,
+  useKeyboardActions,
+  useKeyboardClips,
+  useKeyboardHeight
+} from "./data/index"
 
 /** One component because the host calls `CustomKeyboard.present()` once with a single root node. */
 export function KeyboardView(): VirtualNode {
@@ -22,9 +26,10 @@ export function KeyboardView(): VirtualNode {
   const [showingActions, setShowingActions] = useState(false)
   // Actions that need the main app, or fail, cannot silently do nothing in a keyboard.
   const [actionNotice, setActionNotice] = useState("")
+  useKeyboardHeight()
   const clipboard = useCurrentClipboard()
   const { pinned: pinnedActions, all: actions } = useKeyboardActions()
-  const { clips, loaded, insertClip, insertText, copyClip, removeClip, moveClip, captureClipboard } =
+  const { clips, insertClip, insertText, copyClip, removeClip, moveClip, captureClipboard } =
     useKeyboardClips(collection)
 
   const runAction = (action: Action) => {
@@ -34,13 +39,6 @@ export function KeyboardView(): VirtualNode {
       else if (result === "failed") setActionNotice(`${action.name} · ${t("actionFailed")}`)
     })()
   }
-  const settings = getSettings()
-  // The host only lays out at one fixed height; the effect asks it for the one the content needs.
-  // It waits for `loaded`, so the empty first frame cannot resize the keyboard to the minimum.
-  useEffect(() => {
-    if (!settings.keyboardAutoHeight || !loaded || showingActions) return
-    CustomKeyboard.requestHeight(autoKeyboardHeight(settings, clips.length, settings.keyboardGrid))
-  }, [settings.keyboardAutoHeight, settings.keyboardGrid, loaded, clips.length, showingActions])
   // Own the dismissal too: the toast modifier is not guaranteed to call `onChanged` when it
   // times out, and a stale notice would swallow the next identical message.
   useEffect(() => {
