@@ -115,10 +115,10 @@ export function SettingsRoot(props: { split: boolean; selection?: Observable<str
         </Button>
         <Button
           action={() => {
-            void Safari.openURL("https://blog.ultagic.com")
+            void Safari.openURL("https://blog.samuelwei.dev")
           }}
         >
-          <SettingRow title="ipuppet" systemName="person.fill" color="#FF9900" value="blog.ultagic.com" />
+          <SettingRow title="ipuppet" systemName="person.fill" color="#FF9900" value="blog.samuelwei.dev" />
         </Button>
       </Section>
     </Form>
