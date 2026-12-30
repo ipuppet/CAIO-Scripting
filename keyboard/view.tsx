@@ -7,6 +7,7 @@
 
 import { VStack, useEffect, useState, type VirtualNode } from "scripting"
 import type { Action } from "../domain/actions"
+import { readPreferredCollection, rememberPreferredCollection } from "../domain/collection-preference"
 import type { ClipCollection } from "../domain/types"
 import { t } from "../lib/i18n"
 import { ActionPanel, KeyboardRow, KeyboardTopBar } from "./bar/index"
@@ -21,7 +22,7 @@ import {
 
 /** One component because the host calls `CustomKeyboard.present()` once with a single root node. */
 export function KeyboardView(): VirtualNode {
-  const [collection, setCollection] = useState<ClipCollection>("clips")
+  const [collection, setCollection] = useState<ClipCollection>(() => readPreferredCollection())
   // The panel replaces the data area instead of opening a sheet, which would cover the host's text field.
   const [showingActions, setShowingActions] = useState(false)
   // Actions that need the main app, or fail, cannot silently do nothing in a keyboard.
@@ -72,6 +73,7 @@ export function KeyboardView(): VirtualNode {
         onInsertClipboard={insertClipboard}
         onSelectCollection={next => {
           setCollection(next)
+          rememberPreferredCollection(next)
           setShowingActions(false)
         }}
         actions={pinnedActions}

@@ -4,6 +4,7 @@ import { ActionsPage } from "../pages/actions/action-page"
 import { SettingsPage } from "../pages/settings/settings-page"
 import { SearchPage } from "../pages/search/search-page"
 import { clipStore } from "../domain/clips"
+import { readPreferredCollection } from "../domain/collection-preference"
 import { getSettings } from "../domain/settings"
 import { t } from "../lib/i18n"
 import { onClipsChanged } from "../lib/events"
@@ -17,7 +18,7 @@ import { WideShell } from "./wide-shell"
  */
 export function App() {
   const phoneTab = useObservable(() => 0)
-  const wideSelection = useObservable<string | null>(() => "clips")
+  const wideSelection = useObservable<string | null>(() => readPreferredCollection())
 
   useEffect(() => {
     // The stores are already warm: `main` initializes both hosts' stores before

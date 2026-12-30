@@ -11,6 +11,7 @@ import {
   NavigationLink,
   NavigationStack,
   Picker,
+  Script,
   Section,
   Spacer,
   Text,
@@ -19,6 +20,7 @@ import {
   useState
 } from "scripting"
 import { clipStore } from "../../domain/clips"
+import { readPreferredCollection, rememberPreferredCollection } from "../../domain/collection-preference"
 import type { ClipCollection, ClipItem } from "../../domain/types"
 import type { Action } from "../../domain/actions"
 import { Icon } from "../../lib/icons"
@@ -343,14 +345,24 @@ export function useClipsSession(collection: ClipCollection) {
  * Phone: NavigationStack with NavigationLink rows + collection picker.
  */
 export function ClipsPage() {
-  const [collection, setCollection] = useState<ClipCollection>("clips")
+  const [collection, setCollection] = useState<ClipCollection>(() => readPreferredCollection())
   const session = useClipsSession(collection)
+  // The keyboard can switch the shared tab while this app is minimized; pick that up on return.
+  useEffect(() => {
+    return Script.onResume(() => {
+      const preferred = readPreferredCollection()
+      setCollection(current => (current === preferred ? current : preferred))
+    })
+  }, [])
   return (
     <NavigationStack>
       {session.content({
         wide: false,
         showCollectionPicker: true,
-        onCollectionChange: setCollection
+        onCollectionChange: next => {
+          setCollection(next)
+          rememberPreferredCollection(next)
+        }
       })}
     </NavigationStack>
   )
